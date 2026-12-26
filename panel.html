@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b47c2">
+<title>Pedidos (muestra)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16c6-10 15-10 21-2l7-6v16l-7-6c-6 8-15 8-21-2z' fill='%23fc7523'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@1,700&family=Catamaran:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;700&text=%24&display=swap">
+<style>
+:root{--azul:#0b47c2;--azul-hondo:#08307f;--naranja:#fc7523;--naranja-texto:#b84300;--tinta:#333338;--gris:#67615a;--fondo:#eef1f8;--linea:#dcdfea;--verde:#1a7f45}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 16px/1.45 "Open Sans",Catamaran,Arial,sans-serif;color:var(--tinta);background:var(--fondo);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+[hidden]{display:none!important}
+.aviso{background:var(--azul-hondo);color:#fff;text-align:center;font-size:14px;padding:6px 16px}
+header{background:var(--azul);color:#fff}
+header>div,main{width:min(1320px,100% - 32px);margin-inline:auto}
+header>div{display:flex;align-items:center;gap:12px;padding:14px 0}
+h1{font:italic 700 26px/1 Arimo,Arial,sans-serif;letter-spacing:-.5px}
+.senal{font-size:14px;margin-top:5px;display:flex;align-items:center;gap:7px}
+.senal::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb27d}
+.senal.bien::before{background:#7be3a3}
+.boton{min-height:48px;padding:10px 18px;border-radius:8px;background:var(--azul);color:#fff;font-weight:700;width:100%}
+.boton:hover{background:var(--azul-hondo)}
+.boton.claro{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul)}
+header .boton{width:auto;margin-left:auto;background:#fff;color:var(--azul)}
+main{padding:16px 0 48px}
+
+/* Qué hay que preparar */
+.preparar{background:#fff;border:1px solid var(--linea);border-radius:10px;margin-bottom:14px}
+.preparar summary{padding:13px 16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:12px;list-style:none}
+.preparar summary::-webkit-details-marker{display:none}
+.preparar summary b{color:var(--azul);white-space:nowrap}
+.preparar summary span::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 3px 10px;border:solid var(--azul);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.preparar[open] summary span::after{transform:rotate(-135deg);margin-bottom:-2px}
+.preparar .cuerpo{padding:0 16px 14px}
+.preparar h3{font-size:15px;color:var(--gris);font-weight:700;margin-top:8px}
+.preparar ul,.items{list-style:none;padding:0}
+.preparar li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--linea)}
+.preparar li:last-child{border:0}
+.preparar li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Pestañas (celular) y columnas (pantalla grande) */
+.solapas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:3;background:var(--fondo);padding:8px 0}
+.solapas button{min-height:46px;border-radius:8px;background:#fff;border:1px solid var(--linea);font-weight:700;font-size:15px;padding:4px}
+.solapas button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.columna h2{display:none;font-size:19px;line-height:1.3;padding:4px 2px 10px}
+.columna:not(.ver){display:none}
+.lista{display:grid;gap:12px;align-content:start}
+.vacio{color:var(--gris);padding:22px 16px;border:1.5px dashed #c3c9da;border-radius:10px;text-align:center}
+.pedido{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:14px 16px 16px}
+.pedido.recien{border-color:var(--naranja);box-shadow:0 0 0 2px var(--naranja)}
+.pedido.entra{animation:entra .7s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes entra{from{opacity:0;transform:translateY(-26px) scale(.96)}to{opacity:1;transform:none}}
+.recien-texto{color:var(--naranja-texto);font-weight:700;font-size:15px}
+.cuando{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--azul)}
+.cuando span:last-child{text-align:right}
+.pedido h3{font-size:20px;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
+.cliente{color:var(--gris);font-size:15px}
+.items{margin:10px 0;border-top:1px solid var(--linea)}
+.items li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--linea)}
+.items b{font-variant-numeric:tabular-nums}
+.items small{font-size:15px;color:var(--gris)}
+.nota{background:#fff3ea;border-radius:6px;padding:8px 10px;margin-bottom:10px;overflow-wrap:anywhere}
+.lugar{font-size:15px;overflow-wrap:anywhere}
+.monto{display:flex;justify-content:space-between;margin:6px 0 12px}
+.monto b{font-size:19px;font-variant-numeric:tabular-nums}
+.atras{color:var(--gris);text-decoration:underline;min-height:44px;width:100%;margin-top:4px}
+.entregados .pedido{padding-bottom:6px}
+
+dialog{border:0;border-radius:14px;padding:0;margin:auto;width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);color:inherit}
+dialog::backdrop{background:rgba(8,30,80,.6)}
+dialog>div{padding:20px;display:grid;gap:12px;text-align:center}
+dialog h2{font-size:22px;line-height:1.2}
+#qr{width:min(260px,70vw);margin:auto;display:block}
+@media(min-width:960px){
+ .tablero{display:grid;grid-template-columns:270px repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+ .solapas{display:none}.columna,.columna:not(.ver){display:block}.columna h2{display:block}
+ .preparar{position:sticky;top:16px;margin:0}
+ main{padding-top:22px}
+}
+@media(prefers-reduced-motion:reduce){.pedido.entra{animation:none}}
+</style>
+</head>
+<body>
+<p class="aviso">Panel de muestra, con pedidos inventados</p>
+<header><div>
+  <div><h1>Mar Azul</h1><p class="senal" id="senal" role="status">Conectando</p></div>
+  <button class="boton" type="button" id="abrirQr">Probar con un celular</button>
+</div></header>
+<main>
+  <div class="tablero">
+    <details class="preparar" id="preparar"><summary><span>Para preparar</span><b id="kilos"></b></summary><div class="cuerpo" id="porDia"></div></details>
+    <div class="solapas" id="solapas"></div>
+    <section class="columna ver" data-col="nuevo"><h2></h2><div class="lista"></div></section>
+    <section class="columna" data-col="preparado"><h2></h2><div class="lista"></div></section>
+    <section class="columna entregados" data-col="entregado"><h2></h2><div class="lista"></div></section>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="tQr"><div>
+  <h2 id="tQr">Hacé un pedido desde tu celular</h2>
+  <p>Escaneá este código con la cámara. El pedido aparece acá al enviarlo.</p>
+  <svg id="qr" role="img" aria-label="Código QR para abrir la página de pedidos"></svg>
+  <button class="boton claro" type="button" id="compartir">Pasar el enlace</button>
+  <button class="boton claro" type="button" id="simular">Simular un pedido</button>
+  <button class="boton claro" type="button" id="reiniciar">Empezar la muestra de nuevo</button>
+  <button class="boton" type="button" id="cerrar">Volver a los pedidos</button>
+</div></dialog>
+<script src="canal.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pesos = n => "$" + Math.round(n).toLocaleString("es-AR");
+const kilos = n => n.toLocaleString("es-AR") + " kg";
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const azar = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+const ESTADOS = ["nuevo","preparado","entregado"], TITULOS = {nuevo:"Nuevos", preparado:"Preparados", entregado:"Entregados"};
+
+/* ───────── PEDIDOS INVENTADOS ───────── */
+const CARTA = {salmon:["Salmón rosado entero",37000], corvina:["Corvina rubia",16900], besugo:["Besugo",16900], cornalitos:["Cornalitos",19900], salmonblanco:["Rodajas de salmón blanco",24000], boga:["Boga entera",18000], filetboga:["Filet de boga",14900], pacu:["Pacú entero",18900], surubi:["Rodajas de surubí",36000], merluza:["Filet de merluza rebozado",21100], langostinos:["Langostinos rebozados",54000], medallones:["Medallones de merluza rellenos",12600], croquetas:["Croquetas de calabaza",13500]};
+function diasAbiertos() {
+  const h = new Date(), r = [];
+  for (let i = 0; r.length < 2; i++) { const d = new Date(h.getFullYear(), h.getMonth(), h.getDate()+i), f = `${d.getDate()}/${d.getMonth()+1}`; if (d.getDay() && f !== "1/1" && f !== "25/12") r.push(iso(d)); }
+  return r;
+}
+const inventar = (nombre, veces, estado, dia, hora, items, direccion, notas) => ({id:azar(8), nombre, veces, estado, dia, hora, direccion:direccion||"", notas:notas||"", llego:0,
+  items:items.map(([id,kg,corte]) => ({nombre:CARTA[id][0], kg, corte:corte||"", precio:CARTA[id][1]}))});
+function ejemplo() { const [a,b] = diasAbiertos(); return [
+  inventar("Marta G.",14,"nuevo",a,"10 a 14",[["merluza",1.5],["croquetas",1]],"","Separar en dos bolsas"),
+  inventar("Hugo R.",1,"nuevo",a,"10 a 14",[["boga",2,"Limpia"]],"Calle de Ejemplo 1234"),
+  inventar("Familia Sosa",6,"nuevo",b,"7 a 10",[["surubi",2],["langostinos",.5],["merluza",1]]),
+  inventar("Carla P.",3,"preparado",a,"7 a 10",[["corvina",1.5,"Limpio"]]),
+  inventar("Bar de la esquina",22,"preparado",a,"7 a 10",[["cornalitos",3,"Limpios"],["medallones",2]],"Calle de Ejemplo 560"),
+  inventar("Raúl T.",9,"entregado",a,"7 a 10",[["filetboga",1],["pacu",1.5,"Entero"]])]; }
+
+/* ───────── ESTADO GUARDADO EN ESTE APARATO ───────── */
+let est = {};
+try { est = JSON.parse(localStorage.getItem("marazul-panel") || "{}") || {}; } catch {}
+if (!/^[a-z0-9]{16}$/.test(est.codigo || "")) est.codigo = azar(16);
+if (est.fecha !== iso(new Date()) || !Array.isArray(est.pedidos)) { est.fecha = iso(new Date()); est.pedidos = ejemplo(); }
+const guardar = () => { try { localStorage.setItem("marazul-panel", JSON.stringify(est)); } catch {} };
+guardar();
+
+/* ───────── DIBUJO ───────── */
+let solapa = "nuevo", entra = null;
+function nombreDia(f) {
+  const [a,m,d] = f.split("-").map(Number), h = new Date(), n = Math.round((Date.UTC(a,m-1,d) - Date.UTC(h.getFullYear(),h.getMonth(),h.getDate()))/864e5), s = new Date(a,m-1,d).toLocaleDateString("es-AR",{weekday:"long"});
+  return `${n===0?"Hoy":n===1?"Mañana":s[0].toUpperCase()+s.slice(1)} ${d}/${m}`;
+}
+const total = p => p.items.reduce((t,i) => t + i.kg*i.precio, 0);
+const turno = p => p.dia + String(parseInt(p.hora) || 0).padStart(2,"0");
+const tarjeta = p => `<article class="pedido${p.llego && p.estado==="nuevo" ? " recien" : ""}${p.id===entra ? " entra" : ""}" data-id="${esc(p.id)}">
+  ${p.llego && p.estado==="nuevo" ? `<p class="recien-texto">Recién llegado, ${new Date(p.llego).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</p>` : ""}
+  <p class="cuando"><span>${esc(nombreDia(p.dia))}, de ${esc(p.hora)}</span><span>${p.direccion ? "Envío" : "Retira"}</span></p>
+  <h3>${esc(p.nombre)}</h3><p class="cliente">${p.veces > 1 ? `Ya hizo ${p.veces} pedidos` : "Primer pedido"}</p>
+  <ul class="items">${p.items.map(i => `<li><b>${kilos(i.kg)}</b><span>${esc(i.nombre)}${i.corte ? ` <small>(${esc(i.corte.toLowerCase())})</small>` : ""}</span></li>`).join("")}</ul>
+  ${p.notas ? `<p class="nota">${esc(p.notas)}</p>` : ""}${p.direccion ? `<p class="lugar">Llevar a ${esc(p.direccion)}</p>` : ""}
+  <p class="monto"><span>Total estimado</span><b>${pesos(total(p))}</b></p>
+  ${p.estado==="nuevo" ? `<button class="boton" type="button" data-pasar="1">Marcar preparado</button>` : p.estado==="preparado" ? `<button class="boton" type="button" data-pasar="1">Marcar entregado</button>` : ""}
+  ${p.estado!=="nuevo" ? `<button class="atras" type="button" data-pasar="-1">Volver a ${TITULOS[ESTADOS[ESTADOS.indexOf(p.estado)-1]].toLowerCase()}</button>` : ""}</article>`;
+const VACIO = {nuevo:"No quedan pedidos por preparar.", preparado:"Lo que marques como preparado queda acá.", entregado:"Todavía no se entregó ninguno."};
+function dibujar() {
+  for (const e of ESTADOS) {
+    const l = est.pedidos.filter(p => p.estado===e).sort((a,b) => e==="nuevo" && (a.llego||b.llego) ? b.llego-a.llego : turno(a) < turno(b) ? -1 : 1), c = $(`[data-col=${e}]`);
+    c.classList.toggle("ver", e===solapa); c.querySelector("h2").textContent = `${TITULOS[e]} (${l.length})`;
+    c.querySelector(".lista").innerHTML = l.map(tarjeta).join("") || `<p class="vacio">${VACIO[e]}</p>`;
+  }
+  $("#solapas").innerHTML = ESTADOS.map(e => `<button type="button" data-solapa="${e}" aria-pressed="${e===solapa}">${TITULOS[e]} (${est.pedidos.filter(p => p.estado===e).length})</button>`).join("");
+  const dias = {}; let suma = 0;
+  for (const p of est.pedidos) if (p.estado==="nuevo") for (const i of p.items) { const d = dias[p.dia] ??= {}; d[i.nombre] = (d[i.nombre]||0) + i.kg; suma += i.kg; }
+  $("#kilos").textContent = kilos(suma);
+  $("#porDia").innerHTML = Object.keys(dias).sort().map(d => `<h3>${esc(nombreDia(d))}</h3><ul>${Object.entries(dias[d]).sort((a,b) => b[1]-a[1]).map(([n,k]) => `<li><span>${esc(n)}</span><b>${kilos(k)}</b></li>`).join("")}</ul>`).join("") || "<p>No queda nada por preparar.</p>";
+  entra = null;
+}
+$("#preparar").open = matchMedia("(min-width:960px)").matches;
+
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-solapa]"); if (s) { solapa = s.dataset.solapa; dibujar(); $(`[data-solapa=${solapa}]`).focus({preventScroll:true}); return; }
+  const b = e.target.closest("[data-pasar]"); if (!b) return;
+  const p = est.pedidos.find(q => q.id===b.closest(".pedido").dataset.id); if (!p) return;
+  p.estado = ESTADOS[ESTADOS.indexOf(p.estado) + Number(b.dataset.pasar)]; guardar(); dibujar();
+  if (p.real) enviar?.({t:"estado", id:p.id, estado:p.estado});
+});
+
+/* ───────── PEDIDOS QUE LLEGAN ───────── */
+let audio;
+document.addEventListener("pointerdown", () => { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== "running") audio.resume(); } catch {} });
+function campanita() {
+  try { navigator.vibrate?.(120); } catch {}
+  if (audio?.state !== "running") return;
+  [[880,0],[1318.5,.16]].forEach(([f,t]) => { const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime+t;
+    o.frequency.value = f; g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(.35,a+.01); g.gain.exponentialRampToValueAtTime(.001,a+.9); o.connect(g).connect(audio.destination); o.start(a); o.stop(a+1); });
+}
+function entrar(p) {
+  est.pedidos.push(p); guardar(); solapa = "nuevo"; entra = p.id; if ($("#dlg").open) $("#dlg").close();
+  dibujar(); campanita(); $(`.pedido[data-id="${p.id}"]`).scrollIntoView({block:"center", behavior:"smooth"});
+}
+const corto = (s,n) => String(s ?? "").trim().slice(0,n);
+function revisar(m) { // Lo que llega de afuera se controla antes de mostrarlo
+  if (!/^[a-z0-9]{8}$/.test(m.id) || !/^\d{4}-\d\d-\d\d$/.test(m.dia) || !Array.isArray(m.items)) return null;
+  const items = m.items.slice(0,30).map(i => ({nombre:corto(i?.nombre,60), corte:corto(i?.corte,30), kg:Number(i?.kg), precio:Number(i?.precio)})).filter(i => i.nombre && i.kg > 0 && i.kg <= 50 && i.precio >= 0 && i.precio < 1e7);
+  if (!items.length) return null;
+  return {id:m.id, nombre:corto(m.nombre,60) || "Sin nombre", veces:1, estado:"nuevo", dia:m.dia, hora:corto(m.hora,20), direccion:corto(m.direccion,120), notas:corto(m.notas,300), llego:Date.now(), real:true, items};
+}
+let enviar = null;
+function recibir(m) {
+  const ya = est.pedidos.find(p => p.id===m.id);
+  if (ya) return enviar?.({t:"estado", id:ya.id, estado:ya.estado});
+  if (m.t !== "pedido") return;
+  const p = revisar(m); if (!p) return;
+  entrar(p); enviar?.({t:"estado", id:p.id, estado:"nuevo"});
+}
+const senal = bien => { $("#senal").textContent = bien ? "Recibiendo pedidos" : "Sin conexión, reintentando"; $("#senal").classList.toggle("bien", bien); };
+(async () => { try { enviar = await abrirCanal(est.codigo, "panel", recibir, senal); } catch { senal(false); } })();
+
+/* ───────── CÓDIGO QR (versión 4, corrección L) ───────── */
+function qr(texto) {
+  const N = 33, dat = new TextEncoder().encode(texto); if (dat.length > 78) throw new Error("enlace largo");
+  const m = Array.from({length:N}, () => Array(N).fill(false)), fijo = m.map(f => f.slice());
+  const pon = (x,y,v) => { if (x>=0 && y>=0 && x<N && y<N) { m[y][x] = v; fijo[y][x] = true; } };
+  for (let i = 0; i < N; i++) { pon(6,i,i%2===0); pon(i,6,i%2===0); }
+  for (const [cx,cy] of [[3,3],[N-4,3],[3,N-4]]) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.max(Math.abs(x),Math.abs(y)); pon(cx+x, cy+y, d!==2 && d!==4); }
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) pon(26+x, 26+y, Math.max(Math.abs(x),Math.abs(y))!==1);
+  const F = 0x77C4, bit = i => (F>>i&1)===1;
+  for (let i = 0; i < 6; i++) pon(8,i,bit(i)); pon(8,7,bit(6)); pon(8,8,bit(7)); pon(7,8,bit(8)); for (let i = 9; i < 15; i++) pon(14-i,8,bit(i));
+  for (let i = 0; i < 8; i++) pon(N-1-i,8,bit(i)); for (let i = 8; i < 15; i++) pon(8,N-15+i,bit(i)); pon(8,N-8,true);
+  const bits = []; const mete = (v,n) => { for (let i = n-1; i >= 0; i--) bits.push(v>>i&1); };
+  mete(4,4); mete(dat.length,8); dat.forEach(b => mete(b,8)); mete(0,Math.min(4,640-bits.length)); while (bits.length%8) bits.push(0);
+  const cod = []; for (let i = 0; i < bits.length; i += 8) cod.push(parseInt(bits.slice(i,i+8).join(""),2)); for (let i = 0; cod.length < 80; i++) cod.push(i%2 ? 0x11 : 0xEC);
+  const por = (a,b) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z<<1 ^ (z>>>7)*0x11D; z ^= (b>>>i&1)*a; } return z; };
+  const div = Array(20).fill(0); div[19] = 1; let r = 1;
+  for (let i = 0; i < 20; i++) { for (let j = 0; j < 20; j++) { div[j] = por(div[j],r); if (j < 19) div[j] ^= div[j+1]; } r = por(r,2); }
+  const ec = Array(20).fill(0); for (const b of cod) { const f = b ^ ec.shift(); ec.push(0); div.forEach((c,i) => ec[i] ^= por(c,f)); }
+  const todo = [...cod, ...ec]; let i = 0;
+  for (let der = N-1; der >= 1; der -= 2) { if (der===6) der = 5;
+    for (let v = 0; v < N; v++) for (let j = 0; j < 2; j++) { const x = der-j, y = ((der+1)&2)===0 ? N-1-v : v; if (fijo[y][x]) continue;
+      const b = i < 800 ? (todo[i>>3]>>(7-(i&7))&1)===1 : false; i++; m[y][x] = b !== ((x+y)%2===0); } }
+  return m;
+}
+const enlace = new URL("./#demo=" + est.codigo, location.href).href;
+try { const m = qr(enlace); $("#qr").setAttribute("viewBox","0 0 41 41"); $("#qr").setAttribute("shape-rendering","crispEdges");
+  $("#qr").innerHTML = `<path fill="#fff" d="M0 0h41v41H0z"/><path fill="#000" d="${m.map((f,y) => f.map((v,x) => v ? `M${x+4} ${y+4}h1v1h-1z` : "").join("")).join("")}"/>`; } catch { $("#qr").remove(); }
+
+$("#abrirQr").onclick = () => $("#dlg").showModal();
+$("#cerrar").onclick = () => $("#dlg").close();
+$("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
+$("#compartir").onclick = async e => {
+  const b = e.currentTarget;
+  if (navigator.share) { try { await navigator.share({title:"Hacé tu pedido", url:enlace}); } catch {} return; }
+  try { await navigator.clipboard.writeText(enlace); b.textContent = "Enlace copiado"; } catch { b.textContent = "No se pudo copiar"; }
+  setTimeout(() => b.textContent = "Pasar el enlace", 2200);
+};
+let turnoSim = 0;
+$("#simular").onclick = () => { const a = diasAbiertos()[1], s = [["Lucía M.",5,[["langostinos",1],["corvina",2,"Limpio"]],"Calle de Ejemplo 890"],["Omar V.",1,[["besugo",1.5,"Entero"]],""],["Nora B.",11,[["salmonblanco",1],["croquetas",2]],""]][turnoSim++ % 3];
+  entrar({...inventar(s[0],s[1],"nuevo",a,"10 a 14",s[2],s[3]), llego:Date.now()}); };
+$("#reiniciar").onclick = () => { est.pedidos = ejemplo(); guardar(); solapa = "nuevo"; dibujar(); $("#dlg").close(); };
+dibujar();
+</script>
+</body>
+</html>

@@ -124,6 +124,8 @@ form input:not([type=radio]),form select,form textarea{display:block;width:100%;
 .wsp{width:100%;background:var(--verde)}.wsp:hover{background:#12663a}
 .listo pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--crema);border-radius:8px;padding:14px;margin:14px 0}
 .listo .boton{width:100%;margin-top:10px}
+.estado #textoListo{font-size:22px;line-height:1.3;font-weight:700;color:var(--azul);text-align:center;padding:20px 12px;margin-top:12px;border-radius:10px;background:#eaf0fd}
+.estado.ya #textoListo{background:#e6f5ec;color:#12643a}
 .claro{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 2px var(--azul)}.claro:hover{background:var(--crema)}
 .local{background:var(--azul);color:#fff}
 .local .ancho{display:grid;gap:24px;padding:44px 0;align-items:center}
@@ -140,7 +142,7 @@ footer a{display:inline-block;padding:8px}
 </style>
 </head>
 <body>
-<p class="aviso">Página de muestra, con precios de la carta al 26/12</p>
+<p class="aviso" id="aviso">Página de muestra, con precios de la carta al 26/12</p>
 
 <header class="portada" id="inicio">
   <button class="logo" id="logo" type="button" aria-label="Mar Azul. Tocá para repetir la animación">
@@ -217,7 +219,7 @@ footer a{display:inline-block;padding:8px}
     <button class="boton wsp" type="submit">Enviar por WhatsApp</button>
   </form>
   <div class="listo" id="listo" hidden>
-    <p>Se abrió WhatsApp con este mensaje. Si no se abrió, copialo.</p>
+    <p id="textoListo" role="status">Se abrió WhatsApp con este mensaje. Si no se abrió, copialo.</p>
     <pre id="mensaje"></pre>
     <button class="boton" type="button" id="copiar">Copiar pedido</button>
     <button class="boton claro" type="button" id="volver">Volver al pedido</button>
@@ -341,12 +343,34 @@ function cargarDias() {
     const franjas = [["7 a 10",10],["10 a 14",14],...(sab?[]:[["14 a 17",17],["17 a 19.30",19.5]])].filter(f => i>0 || hoy.getHours()+1 < f[1]);
     if (!franjas.length) continue;
     const nom = d.toLocaleDateString("es-AR",{weekday:"long"});
-    op.push({t:`${i===0?"Hoy":i===1?"Mañana":nom[0].toUpperCase()+nom.slice(1)} ${fecha}`, f:franjas.map(f => f[0])});
+    op.push({iso:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, t:`${i===0?"Hoy":i===1?"Mañana":nom[0].toUpperCase()+nom.slice(1)} ${fecha}`, f:franjas.map(f => f[0])});
   }
   const dia = $("#dia"), horas = () => $("#hora").innerHTML = op[dia.selectedIndex].f.map(h => `<option>${h}</option>`).join("");
-  dia.innerHTML = op.map(o => `<option>${o.t}</option>`).join(""); dia.onchange = horas; horas();
+  dia.innerHTML = op.map(o => `<option data-iso="${o.iso}">${o.t}</option>`).join(""); dia.onchange = horas; horas();
 }
 const form = $("#form"), dlg = $("#pedido");
+
+/* ───────── DEMOSTRACIÓN CON EL PANEL ─────────
+   Solo se activa si la página se abrió con el QR de panel.html (#demo=código). Sin eso, todo va por WhatsApp. */
+let demo = null;
+(() => {
+  let cod = (location.hash.match(/^#demo=([a-z0-9]{16})$/) || [])[1];
+  try { cod ? sessionStorage.setItem("marazul-demo", cod) : cod = sessionStorage.getItem("marazul-demo"); } catch {}
+  if (!cod) return;
+  $("#aviso").textContent = "Demostración: el pedido llega al panel del local";
+  form.querySelector("[type=submit]").textContent = "Enviar al local"; form.querySelector("[type=submit]").classList.remove("wsp");
+  $("#copiar").hidden = $("#volver").hidden = true; $("#listo").classList.add("estado");
+  const TEXTO = {nuevo:"El local recibió tu pedido.", preparado:"Tu pedido ya está preparado.", entregado:"Pedido entregado. ¡Gracias!"};
+  let canal = null, actual = null, estado = null, desde = 0, reloj = 0;
+  const mostrar = () => { $("#listo").classList.toggle("ya", estado === "preparado" || estado === "entregado"); $("#tPedido").textContent = estado ? "Tu pedido" : "Enviando"; $("#mensaje").textContent = $("#mensaje").textContent.replace(/[*_]/g,""); $("#textoListo").textContent = TEXTO[estado] || (Date.now()-desde > 12000 ? "Todavía no llegó. Fijate que el panel esté abierto y con internet." : "Enviando tu pedido…"); };
+  // Repite hasta que el panel contesta y después pregunta cada tanto cómo va.
+  const insistir = () => { clearTimeout(reloj); if (!actual) return; mostrar(); canal?.(estado ? {t:"consulta", id:actual.id} : actual);
+    if (estado !== "entregado") reloj = setTimeout(insistir, estado ? 5000 : 2500); };
+  demo = {mandar(p) { actual = {...p, t:"pedido", id:[...crypto.getRandomValues(new Uint8Array(8))].map(b => "abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("")}; estado = null; desde = Date.now(); insistir(); }};
+  const s = document.createElement("script"); s.src = "canal.js";
+  s.onload = async () => { try { canal = await abrirCanal(cod, "cliente", m => { if (m.t === "estado" && m.id === actual?.id && TEXTO[m.estado]) { const antes = estado; estado = m.estado; if (antes !== estado) { mostrar(); try { navigator.vibrate?.(80); } catch {} } } }, bien => { if (bien && actual && !estado) insistir(); }); } catch {} };
+  document.head.append(s);
+})();
 const vista = listo => { form.hidden = listo; $("#listo").hidden = !listo; $("#tPedido").textContent = listo ? "Pedido listo" : "Tu pedido"; dlg.scrollTop = 0; };
 $("#abrir").onclick = () => { cargarDias(); vista(false); dibujarPedido(); dlg.showModal(); };
 $("#cerrar").onclick = () => dlg.close();
@@ -365,6 +389,8 @@ form.addEventListener("submit", e => {
     `*Total estimado: ${pesos(suma())}*`, "_Se confirma al pesar_", "",
     `${v("entrega")}: ${v("dia")}, de ${v("hora")}`, ...(env ? [`Dirección: ${v("direccion")}`] : []), ...(v("notas") ? [`Aclaraciones: ${v("notas")}`] : [])].join("\n");
   $("#mensaje").textContent = txt; vista(true);
+  if (demo) { demo.mandar({nombre:v("nombre"), dia:$("#dia").selectedOptions[0].dataset.iso, hora:v("hora"), direccion:env ? v("direccion") : "", notas:v("notas"),
+    items:enPedido().map(p => ({nombre:p.nombre, corte:carrito[p.id].corte || "", kg:carrito[p.id].kg, precio:p.precio}))}); return; }
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
 });
 $("#volver").onclick = () => vista(false);
